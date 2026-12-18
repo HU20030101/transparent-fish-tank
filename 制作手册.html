@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>透明小鱼缸 · 制作手册</title>
+<style>
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;max-width:820px;margin:0 auto;padding:28px 22px 80px;line-height:1.8;color:#1e2a38;background:#f6f9fc}
+h1{color:#0b6ea8;border-bottom:3px solid #35b6ff;padding-bottom:10px}
+h2{color:#0b6ea8;margin-top:34px;border-left:5px solid #35b6ff;padding-left:12px}
+h3{color:#2a7fb8}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+th,td{border:1px solid #cdd9e5;padding:8px 10px;text-align:left}
+th{background:#e3f2fb}
+tr:nth-child(even){background:#f0f7fc}
+code{background:#e8eef4;padding:2px 6px;border-radius:4px;font-size:13px;color:#c0392b}
+pre{background:#1e2a38;color:#9fe3ff;padding:14px;border-radius:8px;overflow-x:auto}
+pre code{background:none;color:inherit}
+blockquote{border-left:4px solid #ffca3a;background:#fffbe9;margin:14px 0;padding:10px 16px;color:#6b5a00;border-radius:0 6px 6px 0}
+img{max-width:100%;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.15)}
+hr{border:none;border-top:1px dashed #c3d3e0;margin:30px 0}
+</style></head><body>
+<h1>送给她的透明小鱼缸 · 制作手册</h1>
+<blockquote>
+<p>目标：做一个放在桌上、透明盒子里的发光小鱼缸。她一拿起贴了小磁铁的卡片靠近，鱼食就掉下来，小鱼游过去吃。
+全部代码已经写好，你只需要：<strong>买东西 → 插线 → 点几下鼠标烧录 → 组装</strong>。不用写代码。</p>
+</blockquote>
+<hr />
+<h2>0. 先看效果（不用花钱）</h2>
+<p>打开「模拟器」文件夹，双击 <strong>双击预览效果.bat</strong>，会弹出一个窗口，就是屏幕上真实的样子。
+<strong>在窗口里点一下鼠标、或按一下空格，就撒鱼食，小鱼会游过去吃。</strong> 按 ESC 退出。
+（想改鱼的数量、速度，用记事本打开 <code>simulator.py</code>，改最上面那几行数字，保存重开。）</p>
+<p>觉得好看了，再往下买东西。</p>
+<hr />
+<h2>1. 购物清单</h2>
+<table>
+<thead>
+<tr>
+<th>序号</th>
+<th>东西</th>
+<th>淘宝搜索词</th>
+<th>数量</th>
+<th>参考价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>透明 OLED 屏 1.51 寸</td>
+<td><code>1.51寸 透明OLED 微雪 SSD1309</code></td>
+<td>1</td>
+<td>60~100</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ESP32-C3 SuperMini 开发板</td>
+<td><code>ESP32 C3 SuperMini</code></td>
+<td>1</td>
+<td>15~25</td>
+</tr>
+<tr>
+<td>3</td>
+<td>霍尔传感器 A3144</td>
+<td><code>A3144 霍尔 传感器</code></td>
+<td>1（通常一包 5 个）</td>
+<td>5</td>
+</tr>
+<tr>
+<td>4</td>
+<td>小磁铁</td>
+<td><code>3mm 圆形 钕磁铁</code> 或 <code>冰箱贴磁铁</code></td>
+<td>1~2</td>
+<td>5</td>
+</tr>
+<tr>
+<td>5</td>
+<td>透明亚克力/玻璃小盒</td>
+<td><code>亚克力 透明 展示盒 小</code></td>
+<td>1</td>
+<td>20~50</td>
+</tr>
+<tr>
+<td>6</td>
+<td>杜邦线 母对母</td>
+<td><code>杜邦线 母对母 20cm</code></td>
+<td>1 排</td>
+<td>5</td>
+</tr>
+<tr>
+<td>7</td>
+<td>卡片</td>
+<td>自己用硬卡纸做一张写 “FISH FOOD” 的卡片</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>为什么是 ESP32-C3？</strong> 它小巧、带原生 USB、接线简单，最适合新手。
+<strong>屏不好买？</strong> 这款是「微雪 Waveshare」家的，官方店偶尔缺货，可以搜 <code>1.51寸 透明OLED SSD1309</code> 别家同款，只要芯片是 <strong>SSD1309、128×64、四线 SPI</strong> 就行。</p>
+</blockquote>
+<hr />
+<h2>2. 接线（照着插，不会错）</h2>
+<blockquote>
+<p>全程免焊，杜邦线直接插。插的时候板子先别通电，插完再插 USB。</p>
+</blockquote>
+<h3>屏幕 → ESP32-C3（7 根线）</h3>
+<table>
+<thead>
+<tr>
+<th>屏幕引脚</th>
+<th>接到 ESP32 的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VCC</td>
+<td>3V3</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>DIN</td>
+<td>GPIO6</td>
+</tr>
+<tr>
+<td>CLK</td>
+<td>GPIO4</td>
+</tr>
+<tr>
+<td>CS</td>
+<td>GPIO7</td>
+</tr>
+<tr>
+<td>DC</td>
+<td>GPIO5</td>
+</tr>
+<tr>
+<td>RST</td>
+<td>GPIO3</td>
+</tr>
+</tbody>
+</table>
+<h3>霍尔传感器 A3144 → ESP32-C3（3 根线）</h3>
+<p>A3144 是个半个指甲盖大的小元件，三个脚，<strong>把有字的平面对着自己、引脚朝下</strong>：</p>
+<pre><code>   ┌───────┐
+   │ A3144 │   字朝你
+   └┬─┬─┬─┬┘
+    │ │ │
+   VCC GND OUT
+    │ │ │
+   3V3 GND GPIO10
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>A3144 引脚</th>
+<th>接到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>左脚 VCC</td>
+<td>3V3</td>
+</tr>
+<tr>
+<td>中脚 GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>右脚 OUT</td>
+<td>GPIO10</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>代码里开了内部上拉，<strong>不用外接电阻</strong>。</p>
+</blockquote>
+<h3>最后</h3>
+<ul>
+<li>ESP32-C3 用 <strong>USB-C 数据线</strong> 接到电脑（有些线只能充电不能传数据，插上电脑不亮设备就是线的问题，换一根）。</li>
+<li>磁铁<strong>先别贴</strong>，等烧录测试时再用它去靠近传感器。</li>
+</ul>
+<hr />
+<h2>3. 装 Arduino IDE + 烧录（有手就行）</h2>
+<h3>3.1 装软件</h3>
+<ol>
+<li>浏览器搜 <strong>Arduino IDE</strong>，去官网 <code>arduino.cc</code> 下载 Windows 版，双击一路下一步装好。</li>
+<li>打开 Arduino IDE。</li>
+</ol>
+<h3>3.2 加 ESP32 支持</h3>
+<ol>
+<li>左上角 <strong>文件 → 首选项</strong>。</li>
+<li>找到「附加开发板管理器网址」，粘贴这一行：
+   <code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code>
+   点确定。</li>
+<li>左边栏点 <strong>开发板管理器</strong>（积木图标），搜索 <code>esp32</code>，安装 <strong>esp32 by Espressif</strong>（几百 MB，等它下完，国内可能慢，耐心等）。</li>
+</ol>
+<h3>3.3 装库</h3>
+<p>左边栏点 <strong>库管理器</strong>（书本图标），搜索 <code>U8g2</code>，安装 <strong>U8g2 by olikraus</strong>。</p>
+<h3>3.4 打开代码</h3>
+<p><strong>文件 → 打开</strong> → 选到 <code>固件\SmartFishTank\SmartFishTank.ino</code>。
+（整个 SmartFishTank 文件夹就是它，别单独拷 .ino 出来。）</p>
+<h3>3.5 选板子和端口</h3>
+<ol>
+<li><strong>工具 → 开发板 → esp32 → ESP32C3 Dev Module</strong>。</li>
+<li>USB 插好板子，<strong>工具 → 端口</strong> 选带 <code>COM</code> 的那个。</li>
+<li><strong>工具 → USB CDC On Boot</strong> 选 <strong>Enabled</strong>（C3 必须开，否则看不到串口）。</li>
+</ol>
+<h3>3.6 上传</h3>
+<p>点左上角 <strong>→（上传）箭头</strong>。等下面提示 <strong>“上传成功 / Done uploading”</strong>。
+- 如果一直卡在 <code>Connecting...</code>：按住板子上的 <strong>BOOT</strong> 键不放，看到开始上传了再松开。</p>
+<hr />
+<h2>4. 点亮测试（不用装盒子，先测）</h2>
+<ol>
+<li>上传成功后，屏幕应该<strong>亮起蓝色的小鱼在游、水草在摆、冒气泡</strong>。</li>
+<li>全黑没反应 → 检查 VCC/GND 和 5 根信号线有没有插反、有没有插紧。</li>
+<li>花屏/乱码 → 多半是 CS/DC/RST 接错，或 SPI 线太长。</li>
+<li>拿磁铁<strong>靠近</strong>那颗 A3144（离 1 厘米内），屏幕上方会<strong>掉下一把鱼食，小鱼游过去吃</strong>。</li>
+<li>拿开磁铁，等两三秒再靠近，又能喂一次。</li>
+</ol>
+<blockquote>
+<p>想调：打开代码最上面「可调参数」：
+- <code>NUM_FISH</code> 鱼的数量（3~6）
+- <code>BRIGHTNESS</code> 亮度（夜里 120 更温柔，白天 200）
+- <code>FEED_COOLDOWN</code> 两次喂食间隔（毫秒）
+改完重新点上传。</p>
+</blockquote>
+<hr />
+<h2>5. 组装成礼物</h2>
+<ol>
+<li><strong>固定屏幕</strong>：透明屏正面是一块带蓝光的玻璃，背面有个黑色小电路板（驱动板）。用<strong>双面胶/热熔胶</strong>把屏幕固定在透明盒的<strong>正面内侧</strong>，让发光面朝外，驱动板和排线<strong>藏在盒底或后面</strong>，别露出来。</li>
+<li><strong>藏 ESP32</strong>：主板塞进盒子底部角落，USB 线从盒子后方打的小孔穿出（或用底部留缝）。</li>
+<li><strong>做“水下”层次</strong>：屏幕下方垫一小层<strong>绿色苔藓/假水草/黑色绒布</strong>当作水底，光源会把它们照出一点绿意，很像真的水底。</li>
+<li><strong>做 FISH FOOD 卡片</strong>：硬卡纸剪一小张，写 “FISH FOOD / FLAKES”，<strong>把磁铁用双面胶贴在卡片背面</strong>。她拿卡片靠近盒子，鱼就来吃。</li>
+<li><strong>打光（重要）</strong>：透明屏是透明的，背后如果是亮墙会看不清光。所以——</li>
+<li>放在<strong>深色墙面</strong>或深色桌布前；</li>
+<li>或晚上关灯看最惊艳；</li>
+<li>想在白天也好看，就在盒子背后垫一块<strong>黑卡纸/黑绒布</strong>当背景。</li>
+</ol>
+<hr />
+<h2>6. 常见问题</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上传一直失败 / Connecting</td>
+<td>按住 BOOT 键再点上传，或换一根<strong>能传数据</strong>的 USB 线</td>
+</tr>
+<tr>
+<td>屏幕不亮</td>
+<td>查 VCC/GND；确认用的是 3V3 不是 5V 接错极</td>
+</tr>
+<tr>
+<td>花屏、条纹</td>
+<td>CS/DC/RST 接错；杜邦线接触不良，重插</td>
+</tr>
+<tr>
+<td>靠近磁铁没反应</td>
+<td>传感器三个脚插反（字朝你时左 VCC、中 GND、右 OUT）；磁铁太弱换强磁铁</td>
+</tr>
+<tr>
+<td>鱼游得太快/太挤</td>
+<td>改 <code>NUM_FISH</code>、<code>FRAME_MS</code></td>
+</tr>
+<tr>
+<td>屏幕看久了有残影</td>
+<td>OLED 特性，降低 <code>BRIGHTNESS</code>，或鱼在水面附近别长期固定</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>7. 文件说明</h2>
+<pre><code>透明小鱼缸/
+├── 送礼教程.md          ← 就是你正在看的这份
+├── 固件/
+│   └── SmartFishTank/
+│       └── SmartFishTank.ino   ← 烧进 ESP32 的完整程序
+└── 模拟器/
+    ├── 双击预览效果.bat        ← 双击看效果
+    ├── simulator.py            ← 模拟器源码（可改参数）
+    └── 预览效果.png            ← 效果截图
+</code></pre>
+<hr />
+<h2>附：以后想升级的小点子</h2>
+<ul>
+<li><strong>换个图案</strong>：把鱼画成女朋友喜欢的动物（猫、兔子），改 <code>drawFish()</code> 就行，我可以帮你写。</li>
+<li><strong>加声音</strong>：喂食时“咕嘟”一声。</li>
+<li><strong>加互动</strong>：摇头/拍手才喂食（需要加一个震动传感器）。</li>
+<li><strong>放一句话</strong>：屏幕上偶尔滚过一行字“少熬夜 / 多喝水”。</li>
+</ul>
+<p>想加哪个，跟我说一声。</p>
+</body></html>
